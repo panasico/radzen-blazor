@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Radzen.Blazor.Rendering;
 using System;
@@ -10,17 +10,29 @@ using System.Threading.Tasks;
 namespace Radzen.Blazor
 {
     /// <summary>
-    /// RadzenRadioButtonList component.
+    /// A radio button group component that allows users to select a single option from a list of choices.
+    /// RadzenRadioButtonList displays multiple radio buttons with configurable layout, orientation, and data binding.
+    /// Presents mutually exclusive options where only one can be selected at a time.
+    /// Supports data binding via Data property or static item declaration, configurable layout including orientation (Horizontal/Vertical), gap spacing, wrapping, alignment, and justification,
+    /// custom item templates for complex radio button content, disabled items individually or for the entire list, and keyboard navigation (Arrow keys, Space, Enter) for accessibility.
+    /// Use for forms where users must choose one option from several, like payment methods, shipping options, or preference settings.
     /// </summary>
-    /// <typeparam name="TValue">The type of the value.</typeparam>
+    /// <typeparam name="TValue">The type of the selected value. Each radio button option has a value of this type.</typeparam>
     /// <example>
+    /// Static radio button list:
     /// <code>
-    /// &lt;RadzenRadioButtonList @bind-Value=@value TValue="int" Orientation="Orientation.Vertical" &gt;
+    /// &lt;RadzenRadioButtonList @bind-Value=@selectedOption TValue="string" Orientation="Orientation.Vertical"&gt;
     ///     &lt;Items&gt;
-    ///         &lt;RadzenRadioButtonListItem Text="Orders" Value="1" /&gt;
-    ///         &lt;RadzenRadioButtonListItem Text="Employees" Value="2" /&gt;
+    ///         &lt;RadzenRadioButtonListItem Text="Option 1" Value="option1" /&gt;
+    ///         &lt;RadzenRadioButtonListItem Text="Option 2" Value="option2" /&gt;
+    ///         &lt;RadzenRadioButtonListItem Text="Option 3" Value="option3" /&gt;
     ///     &lt;/Items&gt;
     /// &lt;/RadzenRadioButtonList&gt;
+    /// </code>
+    /// Data-bound radio list with disabled item:
+    /// <code>
+    /// &lt;RadzenRadioButtonList @bind-Value=@paymentMethod TValue="int" Data=@paymentMethods 
+    ///                         TextProperty="Name" ValueProperty="Id" DisabledProperty="IsDisabled" /&gt;
     /// </code>
     /// </example>
     public partial class RadzenRadioButtonList<TValue> : FormComponent<TValue>
@@ -44,14 +56,14 @@ namespace Radzen.Blazor
         /// </summary>
         /// <value>The value property.</value>
         [Parameter]
-        public string ValueProperty { get; set; }
+        public string? ValueProperty { get; set; }
 
         /// <summary>
         /// Gets or sets the text property.
         /// </summary>
         /// <value>The text property.</value>
         [Parameter]
-        public string TextProperty { get; set; }
+        public string? TextProperty { get; set; }
 
         /// <summary>
         /// Gets or sets the content justify.
@@ -72,7 +84,7 @@ namespace Radzen.Blazor
         /// </summary>
         /// <value>The spacing between items.</value>
         [Parameter]
-        public string Gap { get; set; }
+        public string? Gap { get; set; }
 
         /// <summary>
         /// Gets or sets the wrap.
@@ -86,24 +98,24 @@ namespace Radzen.Blazor
         /// </summary>
         /// <value>The disabled property.</value>
         [Parameter]
-        public string DisabledProperty { get; set; }
+        public string? DisabledProperty { get; set; }
 
         /// <summary>
         /// Gets or sets the visible property.
         /// </summary>
         /// <value>The visible property.</value>
         [Parameter]
-        public string VisibleProperty { get; set; }
+        public string? VisibleProperty { get; set; }
 
-        List<RadzenRadioButtonListItem<TValue>> allItems;
+        List<RadzenRadioButtonListItem<TValue>> allItems = new();
 
         void UpdateAllItems()
         {
             allItems = items.Concat((Data != null ? Data.Cast<object>() : Enumerable.Empty<object>()).Select(i =>
             {
                 var item = new RadzenRadioButtonListItem<TValue>();
-                item.SetText((string)PropertyAccess.GetItemOrValueFromProperty(i, TextProperty));
-                item.SetValue((TValue)PropertyAccess.GetItemOrValueFromProperty(i, ValueProperty));
+                item.SetText((string?)PropertyAccess.GetItemOrValueFromProperty(i, TextProperty ?? string.Empty) ?? string.Empty);
+                item.SetValue((TValue)PropertyAccess.GetItemOrValueFromProperty(i, ValueProperty ?? string.Empty)!);
 
                 if (DisabledProperty != null && PropertyAccess.TryGetItemOrValueFromProperty<bool>(i, DisabledProperty, out var disabledResult))
                 {
@@ -127,24 +139,24 @@ namespace Radzen.Blazor
             UpdateAllItems();
         }
 
-        IEnumerable _data = null;
+        private IEnumerable? data;
 
         /// <summary>
         /// Gets or sets the data.
         /// </summary>
         /// <value>The data.</value>
         [Parameter]
-        public virtual IEnumerable Data
+        public virtual IEnumerable? Data
         {
             get
             {
-                return _data;
+                return data;
             }
             set
             {
-                if (_data != value)
+                if (data != value)
                 {
-                    _data = value;
+                    data = value;
                     StateHasChanged();
                 }
             }
@@ -171,7 +183,7 @@ namespace Radzen.Blazor
         /// </summary>
         /// <value>The items.</value>
         [Parameter]
-        public RenderFragment Items { get; set; }
+        public RenderFragment? Items { get; set; }
 
         List<RadzenRadioButtonListItem<TValue>> items = new List<RadzenRadioButtonListItem<TValue>>();
 
@@ -195,9 +207,8 @@ namespace Radzen.Blazor
         /// <param name="item">The item.</param>
         public void RemoveItem(RadzenRadioButtonListItem<TValue> item)
         {
-            if (items.Contains(item))
+            if (items.Remove(item))
             {
-                items.Remove(item);
                 UpdateAllItems();
                 try
                 { InvokeAsync(StateHasChanged); }
@@ -212,6 +223,8 @@ namespace Radzen.Blazor
         /// <returns><c>true</c> if the specified item is selected; otherwise, <c>false</c>.</returns>
         protected bool IsSelected(RadzenRadioButtonListItem<TValue> item)
         {
+            ArgumentNullException.ThrowIfNull(item);
+
             return object.Equals(Value, item.Value);
         }
 
@@ -221,12 +234,13 @@ namespace Radzen.Blazor
         /// <param name="item">The item.</param>
         protected async System.Threading.Tasks.Task SelectItem(RadzenRadioButtonListItem<TValue> item)
         {
+            ArgumentNullException.ThrowIfNull(item);
             if (Disabled || item.Disabled)
                 return;
 
             focusedIndex = allItems.IndexOf(item);
 
-            Value = item.Value;
+            Value = item.Value!;
 
             await ValueChanged.InvokeAsync(Value);
             if (FieldIdentifier.FieldName != null)
@@ -234,6 +248,15 @@ namespace Radzen.Blazor
             await Change.InvokeAsync(Value);
 
             StateHasChanged();
+        }
+
+        async Task OnItemKeyDown(KeyboardEventArgs args, RadzenRadioButtonListItem<TValue> item)
+        {
+            var key = args.Code != null ? args.Code : args.Key;
+            if (key == "Enter" || key == "Space")
+            {
+                await SelectItem(item);
+            }
         }
 
         /// <summary>
@@ -247,6 +270,15 @@ namespace Radzen.Blazor
         bool focused;
         int focusedIndex = -1;
         bool preventKeyPress = true;
+        bool stopKeydownPropagation;
+
+        bool stopGuardKeydownPropagation = true;
+        void OnGuardKeyDown(KeyboardEventArgs args)
+        {
+            var key = args.Code ?? args.Key;
+            stopGuardKeydownPropagation = key != "Escape";
+        }
+
         async Task OnKeyPress(KeyboardEventArgs args)
         {
             var key = args.Code != null ? args.Code : args.Key;
@@ -259,6 +291,7 @@ namespace Radzen.Blazor
                 (Orientation == Orientation.Vertical && (key == "ArrowUp" || key == "ArrowDown")))
             {
                 preventKeyPress = true;
+                stopKeydownPropagation = true;
                 var direction = key == "ArrowLeft" || key == "ArrowUp" ? -1 : 1;
 
                 focusedIndex = Math.Clamp(focusedIndex + direction, 0, allItems.FindLastIndex(t => t.Visible && !t.Disabled));
@@ -271,12 +304,14 @@ namespace Radzen.Blazor
             else if (key == "Home" || key == "End")
             {
                 preventKeyPress = true;
+                stopKeydownPropagation = true;
 
                 focusedIndex = key == "Home" ? 0 : allItems.Where(t => HasInvisibleBefore(item) ? true : t.Visible).Count() - 1;
             }
             else if (key == "Space" || key == "Enter")
             {
                 preventKeyPress = true;
+                stopKeydownPropagation = true;
 
                 if (focusedIndex >= 0 && focusedIndex < allItems.Where(t => HasInvisibleBefore(item) ? true : t.Visible).Count())
                 {
@@ -286,6 +321,7 @@ namespace Radzen.Blazor
             else
             {
                 preventKeyPress = false;
+                stopKeydownPropagation = false;
             }
         }
 

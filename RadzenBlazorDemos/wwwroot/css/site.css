@@ -134,7 +134,7 @@ body {
     text-decoration: none;
 }
 
-/* CTA Buttons */
+/* CTA Buttons
 
 .cta-button {
     text-decoration: none;
@@ -162,8 +162,8 @@ body {
 .cta-button.primary {
     font-weight: 600;
     color: #ffffff !important;
-    border-color: #FF504D;
-    background: #FF504D;
+    border-color: var(--rz-primary); /*#FF504D
+    background: var(--rz-primary); /*§#FF504D
 }
 
 .cta-button:hover {
@@ -185,7 +185,7 @@ body {
 .dark .cta-button:active {
     color: #515256 !important;
 }
-
+ */
 /* Updated layout */
 
 .customers-logos {
@@ -318,8 +318,10 @@ video {
     --rz-menu-item-background-color: var(--rz-base-darker);
     --rz-menu-item-hover-color: var(--rz-on-base-dark);
     --rz-menu-item-hover-background-color: var(--rz-base-dark);
-    --rz-menu-item-selected-color: var(--rz-on-base-darker); 
+    --rz-menu-item-selected-color: var(--rz-on-base-darker);
     --rz-menu-item-selected-background-color: var(--rz-base-dark);
+    --rz-text-overline-color: var(--rz-on-base-darker);
+    --rz-card-border: 1px solid var(--rz-base-800);
 }
 
 .rz-material3 .demos-nav,
@@ -404,6 +406,12 @@ svg.illustration {
     line-height: 12px;
 }
 
+/* API Reference Sidebar */
+
+.demos-sidebar .rz-treenode-label .rz-link {
+    --rz-link-hover-text-decoration: none;
+}
+
 /* Demos Tabs */
 
 .example-tabs > .rz-tabview-panels {
@@ -474,12 +482,15 @@ svg.illustration {
     .nav-links a {
         margin-inline-start: 1rem;
     }
+
+    .rz-layout .rz-layout:not(:has(>.rz-sidebar:nth-of-type(2))) .rz-header,
+    .rz-layout .rz-layout:not(:has(>.rz-sidebar:nth-of-type(2))) .rz-footer,
+    .rz-layout .rz-layout:not(:has(>.rz-sidebar:nth-of-type(2))) .rz-body {
+        width: initial;
+    }
 }
 
 @media (max-width: 576px) {
-    .demos-home h1 {
-        font-size: 3.5rem;
-    }
     .all-components h4 {
         font-size: 1.25rem;
         font-weight: 700;
@@ -498,6 +509,44 @@ svg.illustration {
     .copyright {
         opacity: 1;
     }
+}
+
+
+@media (min-width: 576px) and (max-width: 768px) {
+    .rz-learning-resources {
+        flex-wrap: wrap;
+        width: auto;
+        
+        .rz-card {
+            border: 0 !important;
+            min-width: 50%;
+        }
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1279px) {
+    .rz-learning-resources {
+        width: 470px;
+        flex-wrap: wrap;
+        
+        .rz-card {
+            border: 0 !important;
+            min-width: 50%;
+        }
+    }
+}
+
+@media (min-width: 1280px) {
+    .rz-learning-resources {
+        width: 800px;
+    }
+}
+
+.rz-learn-title {
+    display: block;
+    --rz-text-overline-line-height: 1.4;
+    padding-inline: var(--rz-menu-item-padding-inline);
+    color: var(--rz-text-tertiary-color) !important;
 }
 
 #blazor-error-ui {
@@ -625,4 +674,15 @@ svg.illustration {
     inset-inline-start: 0;
     width: 100%;
     height: 100%;
+}
+
+.code-editor {
+    height: 500px; 
+    width: 100%;
+}
+
+
+.playground .code-editor {
+    height: 100%; 
+    width: 100%;
 }

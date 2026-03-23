@@ -2,7 +2,7 @@
 @inherits RadzenComponent
 @if (Visible)
 {
-    <li @attributes="Attributes" class="@GetItemCssClass()" style="@Style" @onclick="@OnClick">
+    <li @attributes="Attributes" class="@GetItemCssClass()" style="@Style" @onclick="@OnClick" role="menuitem" tabindex="0" @onkeydown="OnKeyDown">
         <div class="rz-navigation-item-wrapper">
             @if (Path != null)
             {
@@ -15,7 +15,14 @@
                     {
                         <img class="notranslate rzi rz-navigation-item-icon" src="@Image" alt=@ImageAlternateText />
                     }
-                    <span class="rz-navigation-item-text">@Text</span>
+                    @if (Template != null)
+                    {
+                        @Template
+                    }
+                    else
+                    {
+                        <span class="rz-navigation-item-text">@Text</span>
+                    }
                 </NavLink>
             }
             else
@@ -29,7 +36,14 @@
                     {
                         <img class="notranslate rzi rz-navigation-item-icon" src="@Image" alt=@ImageAlternateText />
                     }
-                    <span class="rz-navigation-item-text">@Text</span>
+                    @if (Template != null)
+                    {
+                        @Template
+                    }
+                    else
+                    {
+                        <span class="rz-navigation-item-text">@Text</span>
+                    }
                 </div>
             }
         </div>
